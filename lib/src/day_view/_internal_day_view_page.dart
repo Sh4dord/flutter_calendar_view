@@ -224,7 +224,7 @@ class _InternalDayViewPageState<T extends Object?>
           fullDayEventList.isEmpty
               ? SizedBox.shrink()
               : widget.fullDayEventBuilder(
-                  widget.controller.getFullDayEvent(widget.date),
+                  fullDayEventList,
                   widget.date,
                 ),
           Expanded(

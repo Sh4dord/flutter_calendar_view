@@ -227,6 +227,7 @@ class MonthViewState<T extends Object?> extends State<MonthView<T>> {
               child: PageView.builder(
                 controller: _pageController,
                 physics: _monthViewStyle.pageViewPhysics,
+                scrollDirection: Axis.vertical,
                 onPageChanged: _onPageChange,
                 itemBuilder: (_, index) {
                   final date = DateTime(_minDate.year, _minDate.month + index);
@@ -240,14 +241,17 @@ class MonthViewState<T extends Object?> extends State<MonthView<T>> {
                     children: [
                       Container(
                         width: _width,
-                        child: Row(
-                          children: List.generate(
-                            _monthViewStyle.showWeekends ? 7 : 5,
-                            (index) => Expanded(
-                              child: SizedBox(
-                                width: _cellWidth,
-                                child:
-                                    _weekBuilder(weekDays[index].weekday - 1),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                          child: Row(
+                            children: List.generate(
+                              _monthViewStyle.showWeekends ? 7 : 5,
+                              (index) => Expanded(
+                                child: SizedBox(
+                                  width: _cellWidth,
+                                  child:
+                                      _weekBuilder(weekDays[index].weekday - 1),
+                                ),
                               ),
                             ),
                           ),
@@ -348,7 +352,7 @@ class MonthViewState<T extends Object?> extends State<MonthView<T>> {
 
   void updateViewDimensions() {
     _width = widget.width ?? MediaQuery.of(context).size.width;
-    _cellWidth = _width / 7;
+    _cellWidth = (_width - 32) / 7;
     _cellHeight = _cellWidth / _monthViewStyle.cellAspectRatio;
     _height = _cellHeight * 6;
   }
@@ -674,7 +678,7 @@ class _MonthPageBuilder<T> extends StatelessWidget {
       width: width,
       height: height,
       child: GridView.builder(
-        padding: EdgeInsets.zero,
+        padding: EdgeInsets.symmetric(horizontal: 16),
         physics: physics,
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: weekDays,
@@ -688,26 +692,28 @@ class _MonthPageBuilder<T> extends StatelessWidget {
               hideDaysNotInMonth && (monthDays[index].month != date.month)
                   ? <CalendarEventData<T>>[]
                   : controller.getEventsOnDay(monthDays[index]);
-          return GestureDetector(
-            onTap: () => onCellTap?.call(events, monthDays[index]),
-            onLongPress: () => onDateLongPress?.call(monthDays[index]),
-            child: Container(
-              decoration: BoxDecoration(
-                border: showBorder
-                    ? Border.all(
-                        color: borderColor ??
-                            context.monthViewColors.cellBorderColor,
-                        width: borderSize,
-                      )
-                    : null,
-              ),
-              child: cellBuilder(
-                monthDays[index],
-                events,
-                monthDays[index].compareWithoutTime(DateTime.now()),
-                monthDays[index].month == date.month,
-                hideDaysNotInMonth,
-              ),
+
+          final isInMonth = monthDays[index].month == date.month;
+          final line = index ~/ weekDays;
+          if (!isInMonth && hideDaysNotInMonth) {
+            return const SizedBox.shrink();
+          }
+          return Container(
+            decoration: BoxDecoration(
+              border: showBorder && line != 0
+                  ? BoxBorder.fromLTRB(
+                      top: BorderSide(
+                        color: borderColor ?? Colors.transparent,
+                      ),
+                    )
+                  : null,
+            ),
+            child: cellBuilder(
+              monthDays[index],
+              events,
+              monthDays[index].compareWithoutTime(DateTime.now()),
+              isInMonth,
+              hideDaysNotInMonth,
             ),
           );
         },

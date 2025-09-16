@@ -464,53 +464,56 @@ class DayViewState<T extends Object?> extends State<DayView<T>> {
                             _minDate.day + index);
                         return ValueListenableBuilder(
                           valueListenable: _scrollConfiguration,
-                          builder: (_, __, ___) => InternalDayViewPage<T>(
-                            key: ValueKey(
-                                _hourHeight.toString() + date.toString()),
-                            width: _width,
-                            liveTimeIndicatorSettings:
-                                _liveTimeIndicatorSettings,
-                            timeLineBuilder: _timeLineBuilder,
-                            dayDetectorBuilder: _dayDetectorBuilder,
-                            eventTileBuilder: _eventTileBuilder,
-                            heightPerMinute: widget.heightPerMinute,
-                            hourIndicatorSettings: _hourIndicatorSettings,
-                            hourLinePainter: _hourLinePainter,
-                            date: date,
-                            onTimestampTap: widget.onTimestampTap,
-                            onTileTap: widget.onEventTap,
-                            onTileLongTap: widget.onEventLongTap,
-                            onDateLongPress: widget.onDateLongPress,
-                            onDateTap: widget.onDateTap,
-                            onTileDoubleTap: widget.onEventDoubleTap,
-                            showLiveLine: widget.showLiveTimeLineInAllDays ||
-                                date.compareWithoutTime(DateTime.now()),
-                            timeLineOffset: widget.timeLineOffset,
-                            timeLineWidth: _timeLineWidth,
-                            verticalLineOffset: widget.verticalLineOffset,
-                            showVerticalLine: widget.showVerticalLine,
-                            height: _height,
-                            controller: controller,
-                            hourHeight: _hourHeight,
-                            eventArranger: _eventArranger,
-                            minuteSlotSize: widget.minuteSlotSize,
-                            scrollNotifier: _scrollConfiguration,
-                            fullDayEventBuilder: _fullDayEventBuilder,
-                            showHalfHours: widget.showHalfHours,
-                            showQuarterHours: widget.showQuarterHours,
-                            halfHourIndicatorSettings:
-                                _halfHourIndicatorSettings,
-                            startHour: widget.startHour,
-                            endHour: widget.endHour,
-                            quarterHourIndicatorSettings:
-                                _quarterHourIndicatorSettings,
-                            emulateVerticalOffsetBy:
-                                widget.emulateVerticalOffsetBy,
-                            lastScrollOffset: _lastScrollOffset,
-                            dayViewScrollController: _scrollController,
-                            scrollPhysics: widget.scrollPhysics,
-                            scrollListener: _scrollPageListener,
-                            keepScrollOffset: widget.keepScrollOffset,
+                          builder: (_, __, ___) => Padding(
+                            padding: const EdgeInsets.only(left: 8.0),
+                            child: InternalDayViewPage<T>(
+                              key: ValueKey(
+                                  _hourHeight.toString() + date.toString()),
+                              width: _width,
+                              liveTimeIndicatorSettings:
+                                  _liveTimeIndicatorSettings,
+                              timeLineBuilder: _timeLineBuilder,
+                              dayDetectorBuilder: _dayDetectorBuilder,
+                              eventTileBuilder: _eventTileBuilder,
+                              heightPerMinute: widget.heightPerMinute,
+                              hourIndicatorSettings: _hourIndicatorSettings,
+                              hourLinePainter: _hourLinePainter,
+                              date: date,
+                              onTimestampTap: widget.onTimestampTap,
+                              onTileTap: widget.onEventTap,
+                              onTileLongTap: widget.onEventLongTap,
+                              onDateLongPress: widget.onDateLongPress,
+                              onDateTap: widget.onDateTap,
+                              onTileDoubleTap: widget.onEventDoubleTap,
+                              showLiveLine: widget.showLiveTimeLineInAllDays ||
+                                  date.compareWithoutTime(DateTime.now()),
+                              timeLineOffset: widget.timeLineOffset,
+                              timeLineWidth: _timeLineWidth,
+                              verticalLineOffset: widget.verticalLineOffset,
+                              showVerticalLine: widget.showVerticalLine,
+                              height: _height,
+                              controller: controller,
+                              hourHeight: _hourHeight,
+                              eventArranger: _eventArranger,
+                              minuteSlotSize: widget.minuteSlotSize,
+                              scrollNotifier: _scrollConfiguration,
+                              fullDayEventBuilder: _fullDayEventBuilder,
+                              showHalfHours: widget.showHalfHours,
+                              showQuarterHours: widget.showQuarterHours,
+                              halfHourIndicatorSettings:
+                                  _halfHourIndicatorSettings,
+                              startHour: widget.startHour,
+                              endHour: widget.endHour,
+                              quarterHourIndicatorSettings:
+                                  _quarterHourIndicatorSettings,
+                              emulateVerticalOffsetBy:
+                                  widget.emulateVerticalOffsetBy,
+                              lastScrollOffset: _lastScrollOffset,
+                              dayViewScrollController: _scrollController,
+                              scrollPhysics: widget.scrollPhysics,
+                              scrollListener: _scrollPageListener,
+                              keepScrollOffset: widget.keepScrollOffset,
+                            ),
                           ),
                         );
                       },
@@ -928,6 +931,18 @@ class DayViewState<T extends Object?> extends State<DayView<T>> {
       duration: duration,
       curve: curve,
     );
+  }
+
+  /// Animate to specific offset in a day view using the start duration
+  Future<void> jumpToDuration(Duration startDuration) async {
+    final offSetForSingleMinute = _height / 24 / 60;
+    final startDurationInMinutes = startDuration.inMinutes;
+
+    // Added ternary condition below to take care if user passing duration
+    // above 24 hrs then we take it max as 24 hours only
+    final offset = offSetForSingleMinute *
+        (startDurationInMinutes > 3600 ? 3600 : startDurationInMinutes);
+    _scrollController.jumpTo(offset);
   }
 
   /// Animate to specific scroll controller offset
