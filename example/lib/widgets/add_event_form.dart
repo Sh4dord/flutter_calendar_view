@@ -128,7 +128,7 @@ class _AddOrEditEventFormState extends State<AddOrEditEventForm> {
                     }
                   });
                 },
-                activeColor: color.surface,
+                activeThumbColor: color.surface,
               ),
             ],
           ),

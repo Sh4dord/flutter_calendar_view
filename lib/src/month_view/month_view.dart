@@ -796,6 +796,7 @@ class _MonthPageBuilder<T> extends StatelessWidget {
               border: showBorder && line != 0
                   ? BoxBorder.fromLTRB(
                       top: BorderSide(
+                        width: borderSize,
                         color: borderColor ?? Colors.transparent,
                       ),
                     )
