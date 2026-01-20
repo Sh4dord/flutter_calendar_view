@@ -233,6 +233,7 @@ class _InternalDayViewPageState<T extends Object?>
                   ? scrollController
                   : widget.dayViewScrollController,
               physics: widget.scrollPhysics,
+              padding: EdgeInsets.only(left: 8),
               child: SizedBox(
                 height: widget.height,
                 width: widget.width,
