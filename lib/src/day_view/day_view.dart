@@ -465,8 +465,9 @@ class DayViewState<T extends Object?> extends State<DayView<T>> {
                         return ValueListenableBuilder(
                           valueListenable: _scrollConfiguration,
                           builder: (_, __, ___) => InternalDayViewPage<T>(
-                            key: ValueKey(
-                                _hourHeight.toString() + date.toString()),
+                            // Keyed by date only: a height change (zoom)
+                            // must keep the page and its scroll position.
+                            key: ValueKey(date.toString()),
                             width: _width,
                             liveTimeIndicatorSettings:
                                 _liveTimeIndicatorSettings,
